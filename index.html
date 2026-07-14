@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>👫 Notre Planning — Famille KOUADIO</title>
+<meta name="theme-color" content="#16283F">
+<meta name="description" content="Planning hebdomadaire partagé pour la famille KOUADIO">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Notre Planning">
+<style>
+:root{
+  --navy:#16283F; --navy-2:#22415F; --gold:#C9A54B; --gold-soft:#F3E8CE;
+  --cream:#F7F3EC; --surface:#FFFFFF; --ink:#22201C; --ink-soft:#726B5E;
+  --rose:#C98A96; --rose-soft:#F7E4E7; --sage:#7EA07C; --sage-soft:#E4EEE2;
+  --church:#6B6255; --church-soft:#EAE6DE; --line:#E7E0D3;
+  --shadow-sm:0 2px 8px rgba(22,40,63,0.06); --shadow-md:0 10px 30px rgba(22,40,63,0.10);
+  --radius:16px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--cream); color:var(--ink); min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:900px;margin:0 auto;padding:24px 18px 80px;}
+
+/* Top bar */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+.topbar .actions{display:flex;gap:8px;flex-wrap:wrap;}
+.chip-btn{
+  background:var(--surface);border:1px solid var(--line);color:var(--navy);
+  padding:8px 14px;border-radius:30px;font-size:12.5px;font-weight:600;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;transition:.15s ease;
+}
+.chip-btn:hover{border-color:var(--gold);background:var(--gold-soft);}
+.chip-btn.primary{background:var(--navy);color:#fff;border-color:var(--navy);}
+.chip-btn.primary:hover{background:var(--navy-2);}
+#installBtn{display:none;}
+
+/* Header / brand */
+.hero{
+  background:linear-gradient(160deg,var(--navy) 0%,var(--navy-2) 100%);
+  border-radius:22px;padding:36px 28px;color:#fff;position:relative;overflow:hidden;
+  box-shadow:var(--shadow-md);
+}
+.hero::after{
+  content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;
+  border-radius:50%;background:radial-gradient(circle,rgba(201,165,75,0.18),transparent 70%);
+}
+.brand{display:flex;align-items:center;gap:16px;position:relative;z-index:1;}
+.emblem{width:52px;height:52px;flex:none;}
+.brand-text .eyebrow{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700;}
+.brand-text h1{
+  font-family:Georgia,'Times New Roman',serif;font-weight:600;font-style:italic;
+  font-size:clamp(24px,4vw,32px);margin:2px 0 0;background:transparent;border:none;color:#fff;
+  outline:none;letter-spacing:.3px;
+}
+.brand-text h1:focus{text-decoration:underline;text-decoration-color:var(--gold);}
+.hero-meta{
+  margin-top:20px;display:flex;gap:22px;flex-wrap:wrap;font-size:13.5px;color:#EDEFEA;
+  position:relative;z-index:1;
+}
+.hero-meta .item{display:flex;align-items:center;gap:7px;}
+.hero-meta input{
+  background:transparent;border:none;border-bottom:1px dashed rgba(255,255,255,0.4);
+  color:var(--gold);font-family:Georgia,serif;font-size:13.5px;width:48px;text-align:center;padding:1px 0;
+}
+.hero-meta input:focus{outline:none;border-bottom-color:var(--gold);}
+
+/* Progress + reminder */
+.status-row{
+  display:flex;gap:14px;flex-wrap:wrap;margin:16px 0 22px;
+}
+.status-card{
+  flex:1 1 260px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;box-shadow:var(--shadow-sm);
+}
+.status-card .label{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);font-weight:700;margin-bottom:6px;}
+.status-card .now{font-size:14px;color:var(--ink);}
+.status-card .clock{font-family:Georgia,serif;font-size:20px;color:var(--navy);font-weight:600;}
+.progress-track{background:var(--church-soft);border-radius:10px;height:8px;overflow:hidden;margin-top:8px;}
+.progress-fill{background:linear-gradient(90deg,var(--gold),#DEB95C);height:100%;border-radius:10px;transition:width .5s ease;}
+
+/* Legend + priorities */
+.legend{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin:22px 0;padding:14px 10px;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--ink-soft);}
+.dot{width:11px;height:11px;border-radius:4px;}
+.dot.papa{background:var(--navy);} .dot.maman{background:var(--rose);} .dot.ensemble{background:var(--gold);}
+.dot.famille{background:var(--sage);} .dot.eglise{background:var(--church);}
+
+.priority-box{
+  background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;
+  margin:22px 0;box-shadow:var(--shadow-sm);
+}
+.priority-box h2{
+  font-family:Georgia,serif;font-weight:600;font-size:18px;color:var(--navy);margin-bottom:14px;text-align:center;
+}
+.priority-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;}
+.priority-grid > div{
+  background:var(--cream);border-radius:14px;padding:14px;text-align:center;border:1px solid var(--line);
+}
+.priority-grid .num{color:var(--gold);font-family:Georgia,serif;font-size:20px;font-weight:700;}
+.priority-grid strong{color:var(--navy);}
+.priority-grid small{display:block;color:var(--ink-soft);font-size:11.5px;margin-top:3px;}
+
+/* Day sections */
+.day-title{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  margin:32px 0 12px;padding:12px 18px;border-radius:14px;
+  background:linear-gradient(120deg,var(--navy),var(--navy-2));color:#fff;
+}
+.day-title .name{font-family:Georgia,serif;font-weight:600;font-size:16.5px;letter-spacing:.4px;}
+.day-title .badge{background:var(--gold);color:var(--navy);font-size:10.5px;font-weight:700;padding:3px 11px;border-radius:20px;letter-spacing:.4px;}
+
+.table-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-sm);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{padding:10px 10px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;}
+th.heure{background:var(--cream);color:var(--ink-soft);width:82px;}
+th.papa{background:var(--navy);color:#fff;}
+th.maman{background:var(--rose);color:#fff;}
+th.actions{background:var(--cream);color:var(--ink-soft);width:76px;text-align:center;}
+tbody td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:middle;}
+tbody tr:nth-child(even){background:#FCFAF6;}
+tbody tr.done td:not(.actions-cell){opacity:.5;text-decoration:line-through;text-decoration-color:var(--gold);}
+.tag{font-size:9.5px;font-weight:700;letter-spacing:.4px;padding:2px 8px;border-radius:20px;margin-right:6px;display:inline-block;}
+.tag.papa{background:var(--navy);color:#fff;} .tag.maman{background:var(--rose);color:#fff;}
+.tag.ensemble{background:var(--gold-soft);color:#8a6a1f;} .tag.famille{background:var(--sage-soft);color:#3d5f3b;}
+.tag.eglise{background:var(--church-soft);color:#4a4438;}
+.actions-cell{text-align:center;white-space:nowrap;}
+.actions-cell input{accent-color:var(--gold);width:16px;height:16px;cursor:pointer;}
+.icon-btn{background:none;border:none;cursor:pointer;font-size:13px;opacity:.5;padding:2px 5px;border-radius:6px;margin-left:2px;}
+.icon-btn:hover{opacity:1;background:var(--cream);}
+.add-row{display:block;width:100%;background:var(--cream);border:none;border-top:1px dashed var(--line);
+  color:var(--navy);padding:10px;font-size:12.5px;font-weight:600;cursor:pointer;}
+.add-row:hover{background:var(--gold-soft);}
+
+/* Stats */
+.stats-title{text-align:center;font-family:Georgia,serif;color:var(--navy);font-size:19px;margin:38px 0 14px;}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:20px;}
+.stat-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 8px;text-align:center;box-shadow:var(--shadow-sm);}
+.stat-card .n{font-family:Georgia,serif;font-size:23px;font-weight:700;color:var(--navy);}
+.stat-card .l{font-size:10.5px;color:var(--ink-soft);margin-top:3px;}
+
+.footer{text-align:center;color:var(--ink-soft);font-size:12px;margin-top:34px;padding-top:18px;border-top:1px solid var(--line);}
+
+/* Minimalist */
+body.minimalist .hero,body.minimalist .day-title{background:#fff!important;color:#111!important;box-shadow:none!important;border:1px solid #ccc;}
+body.minimalist .hero::after{display:none;}
+body.minimalist .brand-text .eyebrow,body.minimalist .day-title .badge{color:#111!important;background:#eee!important;}
+body.minimalist .stat-card .n,body.minimalist th.papa,body.minimalist th.maman{color:#111!important;}
+body.minimalist th.papa,body.minimalist th.maman{background:#eee!important;}
+body.minimalist .tag{background:#fff!important;color:#111!important;border:1px solid #999;}
+body.minimalist .progress-fill{background:#999;}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(22,40,63,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:60;}
+.overlay.open{display:flex;}
+.modal{background:#fff;border-radius:18px;padding:24px;width:100%;max-width:400px;box-shadow:0 24px 60px rgba(0,0,0,.28);max-height:90vh;overflow-y:auto;}
+.modal h2{font-family:Georgia,serif;color:var(--navy);font-size:18px;margin-bottom:14px;}
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:10.5px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+.field input,.field select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:13.5px;background:var(--cream);}
+.row2{display:flex;gap:8px;}
+.row2 .field{flex:1;}
+.err{color:var(--rose);font-size:11.5px;margin:-4px 0 8px;display:none;}
+.modal-actions{display:flex;align-items:center;gap:8px;margin-top:16px;}
+.btn-primary{background:var(--navy);color:#fff;border:none;border-radius:10px;padding:9px 18px;font-weight:600;cursor:pointer;font-size:13.5px;}
+.btn-ghost{background:none;border:none;color:var(--ink-soft);font-weight:600;cursor:pointer;font-size:12.5px;}
+.btn-del{background:none;border:none;color:var(--rose);font-weight:600;cursor:pointer;font-size:12.5px;}
+
+/* Toast + confetti */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(16px);
+  background:var(--navy);color:#fff;padding:13px 24px;border-radius:14px;font-family:Georgia,serif;
+  box-shadow:0 12px 30px rgba(0,0,0,.3);opacity:0;transition:.4s ease;z-index:70;border:1px solid var(--gold);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.confetti{position:fixed;top:-24px;font-size:18px;z-index:69;animation:fall linear forwards;pointer-events:none;}
+@keyframes fall{to{transform:translateY(100vh) rotate(360deg);opacity:.15;}}
+
+@media(max-width:640px){
+  .wrap{padding:16px 12px 70px;}
+  .hero{padding:24px 18px;}
+  table{font-size:11.5px;}
+  thead th,tbody td{padding:7px 6px;}
+}
+@media print{
+  .topbar,.overlay{display:none!important;}
+  body{background:#fff;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div></div>
+    <div class="actions">
+      <button class="chip-btn" id="btnExport">⬇ Exporter</button>
+      <button class="chip-btn" id="btnImport">⬆ Importer</button>
+      <input type="file" id="fileImport" accept="application/json" style="display:none;">
+      <button class="chip-btn" id="btnMinimalist">🖨 Mode encre</button>
+      <button class="chip-btn primary" id="installBtn">⭳ Installer l'app</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="brand">
+      <svg class="emblem" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="38" cy="52" r="26" fill="none" stroke="#C9A54B" stroke-width="7"/>
+        <circle cx="62" cy="52" r="26" fill="none" stroke="#F5F0E8" stroke-width="7"/>
+      </svg>
+      <div class="brand-text">
+        <div class="eyebrow">Synergie familiale</div>
+        <h1 contenteditable="true" spellcheck="false" id="familyName">FAMILLE KOUADIO</h1>
+      </div>
+    </div>
+    <div class="hero-meta">
+      <div class="item">⏰ Réveil <input type="text" id="reveilInput" value="05:00"></div>
+      <div class="item">🌙 Coucher <input type="text" id="coucherInput" value="22:00"></div>
+      <div class="item" id="sommeilLine">😴 —</div>
+    </div>
+  </div>
+
+  <div class="status-row">
+    <div class="status-card">
+      <div class="label">En ce moment</div>
+      <div class="now" id="reminderText">Chargement…</div>
+    </div>
+    <div class="status-card">
+      <div class="label">Progression de la semaine</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="now" id="progressLabel" style="margin-top:6px;">0%</div>
+    </div>
+    <div class="status-card" style="flex:0 0 auto;text-align:center;">
+      <div class="label">Heure</div>
+      <div class="clock" id="liveClock">--:--:--</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><span class="dot papa"></span>Papa</div>
+    <div class="legend-item"><span class="dot maman"></span>Maman</div>
+    <div class="legend-item"><span class="dot ensemble"></span>Ensemble</div>
+    <div class="legend-item"><span class="dot famille"></span>Famille</div>
+    <div class="legend-item"><span class="dot eglise"></span>Église</div>
+  </div>
+
+  <div class="priority-box">
+    <h2>Nos 3 priorités quotidiennes</h2>
+    <div class="priority-grid">
+      <div><span class="num">1</span><br><strong>🙏 Dieu</strong><small>Prière + Bible au réveil</small></div>
+      <div><span class="num">2</span><br><strong>❤️ Famille</strong><small>Époux/épouse + enfants</small></div>
+      <div><span class="num">3</span><br><strong>💼 Excellence</strong><small>Travail, études, passions</small></div>
+    </div>
+  </div>
+
+  <div id="daysContainer"></div>
+
+  <div class="stats-title">Statistiques de la semaine — calculées automatiquement</div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="n" id="statPriere">0</div><div class="l">🙏 h prière</div></div>
+    <div class="stat-card"><div class="n" id="statBible">0</div><div class="l">📖 h Bible</div></div>
+    <div class="stat-card"><div class="n" id="statFamille">0</div><div class="l">❤️ h famille</div></div>
+    <div class="stat-card"><div class="n" id="statSommeil">0</div><div class="l">😴 h sommeil</div></div>
+    <div class="stat-card"><div class="n" id="statCouple">0</div><div class="l">💑 h couple</div></div>
+    <div class="stat-card"><div class="n" id="statEglise">0</div><div class="l">⛪ h église</div></div>
+  </div>
+
+  <div class="footer">
+    👫 <strong>Famille KOUADIO</strong> – Bâtie sur le roc (Matthieu 7:24)<br>
+    <span class="gold">✦</span> Ensemble, nous sommes plus forts. <span class="gold">✦</span><br>
+    <em style="color:#C9A54B;">“Deux valent mieux qu’un, car ils retirent un bon salaire de leur travail.”</em> — Ecclésiaste 4:9
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modalTitle">Ajouter un créneau</h2>
+    <div class="row2">
+      <div class="field"><label>Début</label><input type="text" id="fStart" placeholder="05:00"></div>
+      <div class="field"><label>Fin</label><input type="text" id="fEnd" placeholder="06:00"></div>
+    </div>
+    <div class="field"><label>Texte — Papa</label><input type="text" id="fPapaText" placeholder="Ex : 🙏 Prière"></div>
+    <div class="field"><label>Badge — Papa</label>
+      <select id="fPapaTag">
+        <option value="aucun">Aucun</option><option value="papa">Papa</option><option value="maman">Maman</option>
+        <option value="ensemble">Ensemble</option><option value="famille">Famille</option><option value="eglise">Église</option>
+      </select>
+    </div>
+    <div class="field"><label>Texte — Maman</label><input type="text" id="fMamanText" placeholder="Ex : 🙏 Prière"></div>
+    <div class="field"><label>Badge — Maman</label>
+      <select id="fMamanTag">
+        <option value="aucun">Aucun</option><option value="papa">Papa</option><option value="maman">Maman</option>
+        <option value="ensemble">Ensemble</option><option value="famille">Famille</option><option value="eglise">Église</option>
+      </select>
+    </div>
+    <div class="err" id="err">Vérifie les horaires (format HH:MM, fin après ou égale au début).</div>
+    <div class="modal-actions">
+      <button class="btn-del" id="btnDel" style="display:none;">Supprimer</button>
+      <div style="flex:1;"></div>
+      <button class="btn-ghost" id="btnCancel">Annuler</button>
+      <button class="btn-primary" id="btnSave">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+const overlay = document.getElementById('overlay');
+let editingRef = null;
+let addToGroupId = null;
+const STORAGE_KEY = 'notre-planning-data-v1';
+
+function uid(){ return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function mkRow(s,e,pt,mt,ptag,mtag){ return {id:uid(), start:s, end:e, papaText:pt, mamanText:mt, papaTag:ptag, mamanTag:mtag, checked:false}; }
+
+function defaultState(){
+  return {
+    familyName: 'FAMILLE KOUADIO',
+    reveil: '05:00',
+    coucher: '22:00',
+    groups: [
+      { id:'g1', label:'Lundi · Mardi · Vendredi', badge:null, days:3, rows:[
+        mkRow('05:00','05:00','🌅 Réveil','🌅 Réveil','aucun','aucun'),
+        mkRow('05:00','06:00','🙏 Prière','🙏 Prière','ensemble','ensemble'),
+        mkRow('06:00','06:45','📖 Bible','📖 Bible','ensemble','ensemble'),
+        mkRow('06:45','07:00','🚿 Douche','🚿 Douche','aucun','aucun'),
+        mkRow('07:00','07:15','🍳 Petit-déjeuner','🍳 Petit-déjeuner','famille','famille'),
+        mkRow('07:15','07:30','❤️ Temps avec épouse + enfant','❤️ Temps avec époux + enfant','famille','famille'),
+        mkRow('07:30','07:45','📚 Études Dev Web','🚗 Dépôt crèche','papa','maman'),
+        mkRow('07:45','08:30','📚 Études Dev Web (suite)','🚗 Trajet travail (45 min)','papa','maman'),
+        mkRow('08:30','17:30','💼 Travail','🍳 Travail – Cuisinière','papa','maman'),
+        mkRow('12:30','13:00','🥗 Pause – appel à l’épouse','🥗 Pause – appel à l’époux','aucun','aucun'),
+        mkRow('17:30','18:15','🚗 Trajet retour','🚗 Trajet retour (45 min)','papa','maman'),
+        mkRow('18:15','18:30','🚗 Trajet retour','🚗 Récupération crèche','papa','maman'),
+        mkRow('18:30','19:15','🚗 Arrivée maison','🚗 Retour maison','papa','maman'),
+        mkRow('19:15','20:00','🍽️ Dîner','🍽️ Dîner','famille','famille'),
+        mkRow('20:00','20:30','🧹 Aide ménagère','🧹 Aide ménagère','ensemble','ensemble'),
+        mkRow('20:30','21:00','📚 Études Dev Web','💄 Esthétique (30 min)','papa','maman'),
+        mkRow('21:00','21:30','📚 Études Dev Web','🎵 Chant (30 min)','papa','maman'),
+        mkRow('21:30','22:00','📚 Études Dev Web','🇬🇧 Anglais (30 min)','papa','maman'),
+        mkRow('22:00','22:00','😴 Coucher','😴 Coucher','ensemble','ensemble'),
+      ]},
+      { id:'g2', label:'Mercredi · Jeudi', badge:'⛪ Église soir', days:2, rows:[
+        mkRow('05:00','06:00','🙏 Prière','🙏 Prière','ensemble','ensemble'),
+        mkRow('06:00','06:45','📖 Bible','📖 Bible','ensemble','ensemble'),
+        mkRow('06:45','07:00','🚿 Douche','🚿 Douche','aucun','aucun'),
+        mkRow('07:00','07:15','🍳 Petit-déjeuner','🍳 Petit-déjeuner','famille','famille'),
+        mkRow('07:15','07:30','❤️ Temps famille','❤️ Temps famille','famille','famille'),
+        mkRow('07:30','07:45','📚 Études Dev Web','🚗 Dépôt crèche','papa','maman'),
+        mkRow('07:45','08:30','📚 Études Dev Web (suite)','🚗 Trajet travail (45 min)','papa','maman'),
+        mkRow('08:30','17:30','💼 Travail','🍳 Travail – Cuisinière','papa','maman'),
+        mkRow('17:30','19:15','🚗 Trajet retour','🚗 Trajet retour + crèche','papa','maman'),
+        mkRow('19:15','19:45','🍽️ Dîner rapide','🍽️ Dîner rapide','famille','famille'),
+        mkRow('19:45','20:00','⛪ Préparation église','⛪ Préparation église','ensemble','ensemble'),
+        mkRow('20:00','21:30','⛪ Église','⛪ Église','ensemble','ensemble'),
+        mkRow('21:30','22:00','💑 Retour + échange','💑 Retour + échange','ensemble','ensemble'),
+        mkRow('22:00','22:00','😴 Coucher','😴 Coucher','ensemble','ensemble'),
+      ]},
+      { id:'g3', label:'Samedi', badge:'⛪ Église 15h-18h30', days:1, rows:[
+        mkRow('05:00','06:00','🙏 Prière','🙏 Prière','ensemble','ensemble'),
+        mkRow('06:00','08:00','📚 Études Dev Web (2h)','📖 Bible + préparation','papa','maman'),
+        mkRow('08:00','09:00','🧹 Aide ménagère','🧹 Aide ménagère','ensemble','ensemble'),
+        mkRow('09:00','12:00','👨‍👩‍👧‍👦 Temps en famille','👨‍👩‍👧‍👦 Temps en famille','famille','famille'),
+        mkRow('12:00','14:00','🍽️ Repas + repos','🍽️ Repas + repos','famille','famille'),
+        mkRow('14:00','14:45','⛪ Préparation église','⛪ Préparation église','ensemble','ensemble'),
+        mkRow('14:45','15:00','🚗 Trajet église','🚗 Trajet église','ensemble','ensemble'),
+        mkRow('15:00','18:30','⛪ Diaporama','⛪ Chorale','eglise','eglise'),
+        mkRow('18:30','19:00','🚗 Retour maison','🚗 Retour maison','ensemble','ensemble'),
+        mkRow('19:00','20:00','🍽️ Dîner + échange','🍽️ Dîner + échange','famille','famille'),
+        mkRow('20:00','21:00','💄 Esthétique – côte à côte','💄 Esthétique – côte à côte','ensemble','ensemble'),
+        mkRow('21:00','22:00','🎵 Chant ensemble – chorale','🎵 Chant ensemble – chorale','ensemble','ensemble'),
+        mkRow('22:00','22:00','😴 Coucher','😴 Coucher','ensemble','ensemble'),
+      ]},
+      { id:'g4', label:'Dimanche', badge:'⛪ Jour du Seigneur', days:1, rows:[
+        mkRow('05:00','06:00','🙏 Prière','🙏 Prière','ensemble','ensemble'),
+        mkRow('06:00','08:00','🚿🍳 Préparation + petit-déjeuner','🚿🍳 Préparation + petit-déjeuner','famille','famille'),
+        mkRow('08:00','13:00','⛪ Église (culte + enseignement)','⛪ Église (culte + pratique chant)','ensemble','ensemble'),
+        mkRow('13:00','15:00','🍽️ Déjeuner + repos','🍽️ Déjeuner + repos','famille','famille'),
+        mkRow('15:00','17:00','🧹 Aide ménagère','🧹 Aide ménagère','ensemble','ensemble'),
+        mkRow('17:00','19:00','👨‍👩‍👧‍👦 Temps familial','👨‍👩‍👧‍👦 Temps familial','famille','famille'),
+        mkRow('19:00','20:00','📋 Préparation semaine','💄 Esthétique (1h)','papa','maman'),
+        mkRow('20:00','21:30','❤️ Temps avec épouse','❤️ Temps avec époux','ensemble','ensemble'),
+        mkRow('21:30','22:00','📖 Lecture / prière','📖 Lecture / prière','ensemble','ensemble'),
+        mkRow('22:00','22:00','😴 Coucher','😴 Coucher','ensemble','ensemble'),
+      ]},
+    ]
+  };
+}
+
+let state = null;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    state = raw ? JSON.parse(raw) : defaultState();
+  }catch(e){ state = defaultState(); }
+  render();
+}
+function save(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ console.error('Erreur de sauvegarde locale', e); }
+}
+
+function timeToMin(t){
+  const m = /^(\d{1,2}):(\d{2})$/.exec((t||'').trim());
+  if(!m) return null;
+  const h = parseInt(m[1],10), mm = parseInt(m[2],10);
+  if(h<0||h>23||mm<0||mm>59) return null;
+  return h*60+mm;
+}
+function diffHours(s,e){
+  const a = timeToMin(s), b = timeToMin(e);
+  if(a===null||b===null) return 0;
+  let d = b-a; if(d<0) d=0;
+  return d/60;
+}
+function rowCategory(r){
+  const t = (r.papaText+' '+r.mamanText).toLowerCase();
+  if(t.includes('prière') || t.includes('priere')) return 'priere';
+  if(t.includes('bible')) return 'bible';
+  if(t.includes('église') || t.includes('eglise') || t.includes('diaporama') || t.includes('chorale')) return 'eglise';
+  if(t.includes('épouse') || t.includes('époux') || t.includes('côte à côte') || t.includes('échange')) return 'couple';
+  if(r.papaTag==='famille' || r.mamanTag==='famille') return 'famille';
+  return null;
+}
+function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+
+function computeStats(){
+  const totals = {priere:0,bible:0,famille:0,couple:0,eglise:0};
+  state.groups.forEach(g=>{
+    g.rows.forEach(r=>{
+      const cat = rowCategory(r);
+      if(cat) totals[cat] += diffHours(r.start,r.end) * g.days;
+    });
+  });
+  const rv = timeToMin(state.reveil), cc = timeToMin(state.coucher);
+  let sleepMin = 0;
+  if(rv!==null && cc!==null){ sleepMin = rv - cc; if(sleepMin<=0) sleepMin += 24*60; }
+  const sommeil = Math.round((sleepMin/60)*7*10)/10;
+  Object.keys(totals).forEach(k=> totals[k] = Math.round(totals[k]*10)/10);
+  return {...totals, sommeil, sommeilJour: Math.round((sleepMin/60)*10)/10};
+}
+function computeProgress(){
+  let total=0, checked=0;
+  state.groups.forEach(g=> g.rows.forEach(r=>{ total++; if(r.checked) checked++; }));
+  return total ? Math.round((checked/total)*100) : 0;
+}
+
+let lastProgress = 0;
+function renderStats(){
+  const s = computeStats();
+  document.getElementById('statPriere').textContent = s.priere;
+  document.getElementById('statBible').textContent = s.bible;
+  document.getElementById('statFamille').textContent = s.famille;
+  document.getElementById('statSommeil').textContent = s.sommeil;
+  document.getElementById('statCouple').textContent = s.couple;
+  document.getElementById('statEglise').textContent = s.eglise;
+  document.getElementById('sommeilLine').textContent = '😴 ' + s.sommeilJour + 'h/jour';
+
+  const p = computeProgress();
+  document.getElementById('progressLabel').textContent = p + '%';
+  document.getElementById('progressFill').style.width = p + '%';
+  if(p===100 && lastProgress<100){ celebrate(); }
+  lastProgress = p;
+}
+function celebrate(){
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = '✨ Belle semaine à deux ! Tout est accompli. ✨';
+  document.body.appendChild(toast);
+  requestAnimationFrame(()=> toast.classList.add('show'));
+  setTimeout(()=>{ toast.classList.remove('show'); setTimeout(()=>toast.remove(),400); }, 3200);
+  const emojis = ['💛','✨','💫','🎉'];
+  for(let i=0;i<16;i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.textContent = emojis[i%emojis.length];
+    c.style.left = Math.random()*100+'vw';
+    c.style.animationDuration = (2+Math.random()*1.5)+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(), 4000);
+  }
+}
+
+function tagLabel(tag){
+  return {papa:'PAPA', maman:'MAMAN', ensemble:'ENSEMBLE', famille:'FAMILLE', eglise:'ÉGLISE', aucun:''}[tag] || '';
+}
+
+function renderDays(){
+  const container = document.getElementById('daysContainer');
+  container.innerHTML = '';
+  state.groups.forEach(g=>{
+    const title = document.createElement('div');
+    title.className = 'day-title';
+    title.innerHTML = '<span class="name">' + escapeHtml(g.label) + '</span>' + (g.badge ? '<span class="badge">'+escapeHtml(g.badge)+'</span>' : '<span></span>');
+    container.appendChild(title);
+
+    const card = document.createElement('div');
+    card.className = 'table-card';
+    const table = document.createElement('table');
+    table.innerHTML = '<thead><tr><th class="heure">Heure</th><th class="papa">Papa</th><th class="maman">Maman</th><th class="actions">Fait</th></tr></thead>';
+    const tbody = document.createElement('tbody');
+
+    g.rows.forEach(r=>{
+      const tr = document.createElement('tr');
+      if(r.checked) tr.classList.add('done');
+      const timeLabel = r.start===r.end ? r.start.replace(':','h') : r.start.replace(':','h')+' – '+r.end.replace(':','h');
+      tr.innerHTML =
+        '<td><strong>'+timeLabel+'</strong></td>' +
+        '<td>' + (r.papaTag!=='aucun' ? '<span class="tag '+r.papaTag+'">'+tagLabel(r.papaTag)+'</span>' : '') + escapeHtml(r.papaText) + '</td>' +
+        '<td>' + (r.mamanTag!=='aucun' ? '<span class="tag '+r.mamanTag+'">'+tagLabel(r.mamanTag)+'</span>' : '') + escapeHtml(r.mamanText) + '</td>' +
+        '<td class="actions-cell"><input type="checkbox" '+(r.checked?'checked':'')+' data-gid="'+g.id+'" data-rid="'+r.id+'" class="chk"><button class="icon-btn edit-btn" data-gid="'+g.id+'" data-rid="'+r.id+'">✎</button></td>';
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    card.appendChild(table);
+
+    const addBtn = document.createElement('button');
+    addBtn.className = 'add-row';
+    addBtn.textContent = '+ Ajouter un créneau';
+    addBtn.addEventListener('click', ()=> openModal(g.id, null));
+    card.appendChild(addBtn);
+
+    container.appendChild(card);
+  });
+
+  container.querySelectorAll('.chk').forEach(chk=>{
+    chk.addEventListener('change', (e)=>{
+      const g = state.groups.find(x=>x.id===e.target.dataset.gid);
+      const r = g.rows.find(x=>x.id===e.target.dataset.rid);
+      r.checked = e.target.checked;
+      save(); renderDays(); renderStats();
+    });
+  });
+  container.querySelectorAll('.edit-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=> openModal(btn.dataset.gid, btn.dataset.rid));
+  });
+}
+
+function openModal(gid, rid){
+  addToGroupId = gid;
+  editingRef = rid ? {gid, rid} : null;
+  document.getElementById('err').style.display = 'none';
+  if(rid){
+    const g = state.groups.find(x=>x.id===gid);
+    const r = g.rows.find(x=>x.id===rid);
+    document.getElementById('modalTitle').textContent = 'Modifier ce créneau';
+    document.getElementById('fStart').value = r.start;
+    document.getElementById('fEnd').value = r.end;
+    document.getElementById('fPapaText').value = r.papaText;
+    document.getElementById('fMamanText').value = r.mamanText;
+    document.getElementById('fPapaTag').value = r.papaTag;
+    document.getElementById('fMamanTag').value = r.mamanTag;
+    document.getElementById('btnDel').style.display = 'inline-block';
+  } else {
+    document.getElementById('modalTitle').textContent = 'Ajouter un créneau';
+    document.getElementById('fStart').value = '';
+    document.getElementById('fEnd').value = '';
+    document.getElementById('fPapaText').value = '';
+    document.getElementById('fMamanText').value = '';
+    document.getElementById('fPapaTag').value = 'aucun';
+    document.getElementById('fMamanTag').value = 'aucun';
+    document.getElementById('btnDel').style.display = 'none';
+  }
+  overlay.classList.add('open');
+}
+function closeModal(){ overlay.classList.remove('open'); }
+
+document.getElementById('btnCancel').addEventListener('click', closeModal);
+overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeModal(); });
+
+document.getElementById('btnSave').addEventListener('click', ()=>{
+  const start = document.getElementById('fStart').value.trim();
+  const end = document.getElementById('fEnd').value.trim();
+  const papaText = document.getElementById('fPapaText').value.trim();
+  const mamanText = document.getElementById('fMamanText').value.trim();
+  const papaTag = document.getElementById('fPapaTag').value;
+  const mamanTag = document.getElementById('fMamanTag').value;
+  const err = document.getElementById('err');
+
+  if(timeToMin(start)===null || timeToMin(end)===null || timeToMin(end)<timeToMin(start) || (!papaText && !mamanText)){
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+
+  const g = state.groups.find(x=>x.id===addToGroupId);
+  if(editingRef){
+    const r = g.rows.find(x=>x.id===editingRef.rid);
+    Object.assign(r, {start, end, papaText, mamanText, papaTag, mamanTag});
+  } else {
+    g.rows.push(mkRow(start, end, papaText, mamanText, papaTag, mamanTag));
+    g.rows.sort((a,b)=> timeToMin(a.start)-timeToMin(b.start));
+  }
+  save(); renderDays(); renderStats(); closeModal();
+});
+
+document.getElementById('btnDel').addEventListener('click', ()=>{
+  const g = state.groups.find(x=>x.id===addToGroupId);
+  g.rows = g.rows.filter(x=>x.id!==editingRef.rid);
+  save(); renderDays(); renderStats(); closeModal();
+});
+
+document.getElementById('familyName').addEventListener('blur', (e)=>{
+  state.familyName = e.target.textContent.trim() || 'FAMILLE KOUADIO';
+  save();
+});
+document.getElementById('reveilInput').addEventListener('blur', (e)=>{
+  if(timeToMin(e.target.value)!==null){ state.reveil = e.target.value.trim(); save(); renderStats(); }
+  else e.target.value = state.reveil;
+});
+document.getElementById('coucherInput').addEventListener('blur', (e)=>{
+  if(timeToMin(e.target.value)!==null){ state.coucher = e.target.value.trim(); save(); renderStats(); }
+  else e.target.value = state.coucher;
+});
+
+document.getElementById('btnMinimalist').addEventListener('click', ()=>{
+  document.body.classList.toggle('minimalist');
+  const btn = document.getElementById('btnMinimalist');
+  btn.textContent = document.body.classList.contains('minimalist') ? '🎨 Mode couleur' : '🖨 Mode encre';
+});
+
+document.getElementById('btnExport').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'notre-planning.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+document.getElementById('btnImport').addEventListener('click', ()=> document.getElementById('fileImport').click());
+document.getElementById('fileImport').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const parsed = JSON.parse(reader.result);
+      if(parsed && parsed.groups){ state = parsed; save(); render(); }
+    }catch(err){ alert('Fichier invalide.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+function updateClock(){
+  document.getElementById('liveClock').textContent = new Date().toLocaleTimeString('fr-FR');
+}
+function updateReminder(){
+  const now = new Date();
+  const dow = now.getDay();
+  const group = (dow===3||dow===4) ? state.groups[1] : dow===6 ? state.groups[2] : dow===0 ? state.groups[3] : state.groups[0];
+  const nowMin = now.getHours()*60+now.getMinutes();
+  let current = null;
+  for(const r of group.rows){
+    const s = timeToMin(r.start), e = timeToMin(r.end);
+    if(e>s && nowMin>=s && nowMin<e){ current = r; break; }
+  }
+  document.getElementById('reminderText').textContent = current ? (current.papaText + ' / ' + current.mamanText) : 'Aucun créneau en cours';
+}
+
+function render(){
+  document.getElementById('familyName').textContent = state.familyName;
+  document.getElementById('reveilInput').value = state.reveil;
+  document.getElementById('coucherInput').value = state.coucher;
+  renderDays();
+  renderStats();
+  updateReminder();
+}
+
+setInterval(updateClock, 1000);
+setInterval(()=>{ if(state) updateReminder(); }, 30000);
+updateClock();
+load();
+
+// PWA install
+let deferredPrompt;
+const installBtn = document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.style.display = 'inline-flex';
+});
+installBtn.addEventListener('click', async ()=>{
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  installBtn.style.display = 'none';
+});
+window.addEventListener('appinstalled', ()=>{ installBtn.style.display = 'none'; });
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+  });
+}
+})();
+</script>
+</body>
+</html>
